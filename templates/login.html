@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{# User login page. #}
+{% block title %}GlowCare | Login{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="form-card">
+        <p class="eyebrow">Welcome Back</p>
+        <h1>Login to GlowCare</h1>
+        <p class="form-text">Login as a customer, doctor, seller, or admin. Enter your email/username and password to access your dashboard.</p>
+
+        {% if message %}
+        <p class="message message-{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            <label for="email">Email or Username</label>
+            <input type="text" id="email" name="email" placeholder="Enter your email or username (admin only)">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password">
+
+            <button type="submit" class="hero-button form-button">Login</button>
+        </form>
+
+        {% if user %}
+        <div class="user-card">
+            <h2>Logged In User</h2>
+            <p><strong>Name:</strong> {{ user["name"] }}</p>
+            <p><strong>Email:</strong> {{ user["email"] }}</p>
+            <p><strong>Skin Type:</strong> {{ user["skin_type"] }}</p>
+            <p><strong>Products:</strong> <a href="{{ url_for('products') }}">Browse and buy products</a></p>
+            <p><strong>Cart:</strong> <a href="{{ url_for('view_cart') }}">Open your cart</a></p>
+            <p><strong>Planner:</strong> <a href="{{ url_for('planner') }}">Open your routine planner</a></p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

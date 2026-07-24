@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{# Product details page: shows one product and add-to-cart button. #}
+{% block title %}GlowCare | {{ product["name"] }}{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="detail-card">
+        <div class="detail-image-wrap">
+            <img src="{{ product['image'] }}" alt="{{ product['name'] }}" class="detail-image">
+        </div>
+        <div class="detail-content">
+            <p class="eyebrow">{{ product["category"] }}</p>
+            <h1>{{ product["name"] }}</h1>
+            <p class="detail-skin-type">Best for: {{ product["skin_type"] }} skin</p>
+            <p class="detail-description">{{ product["description"] }}</p>
+            <p class="detail-price">Rs. {{ "%.2f"|format(product["price"]) }}</p>
+            <p class="stock-badge">
+                {% if product["stock"] > 0 %}{{ product["stock"] }} in stock{% else %}Out of stock{% endif %}
+            </p>
+            <form method="post" action="{{ url_for('add_to_cart') }}" class="cart-form">
+                <input type="hidden" name="product_id" value="{{ product['id'] }}">
+
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product['stock'] }}">
+
+                <button type="submit" class="hero-button form-button" {% if product["stock"] <= 0 %}disabled{% endif %}>Add to Cart</button>
+            </form>
+
+            <div class="detail-actions">
+                <a class="hero-button hero-button-secondary" href="{{ url_for('products') }}">Back to Products</a>
+                <a class="hero-button hero-button-secondary" href="{{ url_for('view_cart') }}">View Cart</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

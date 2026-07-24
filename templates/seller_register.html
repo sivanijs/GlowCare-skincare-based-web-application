@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{# Seller registration page. Admin must verify sellers later. #}
+{% block title %}GlowCare | Seller Register{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="form-card">
+        <p class="eyebrow">Seller Portal</p>
+        <h1>Create seller account</h1>
+        <p class="form-text">Register your brand. Admin verification is required before posting products.</p>
+
+        {% if message %}
+        <p class="message message-{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            <label for="name">Brand / Seller Name</label>
+            <input type="text" id="name" name="name" placeholder="Seller or brand name">
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Seller email">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Create password">
+
+            <button type="submit" class="hero-button form-button">Register Seller</button>
+        </form>
+
+        <div class="user-card">
+            <p>Already registered? <a class="product-link" href="{{ url_for('seller_login') }}">Seller login</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

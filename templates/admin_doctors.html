@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{# Admin doctors page: add and remove doctor profiles. #}
+{% block title %}GlowCare | Admin Doctors{% endblock %}
+
+{% block content %}
+<section class="page-section seller-layout">
+    <div class="form-card">
+        <p class="eyebrow">Admin</p>
+        <h1>Doctor profiles</h1>
+        <p class="form-text">Add dermatologist profiles manually. Added doctors appear on the consultation page.</p>
+
+        {% if message %}
+        <p class="message message-{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <form method="post" class="auth-form" enctype="multipart/form-data">
+            <label for="name">Doctor Name</label>
+            <input type="text" id="name" name="name" placeholder="Dr. Name">
+
+            <label for="email">Doctor Login Email</label>
+            <input type="email" id="email" name="email" placeholder="doctor@example.com">
+
+            <label for="password">Doctor Login Password</label>
+            <input type="text" id="password" name="password" placeholder="doctor123">
+
+            <label for="specialty">Specialty</label>
+            <input type="text" id="specialty" name="specialty" placeholder="Clinical Dermatologist">
+
+            <label for="experience">Experience</label>
+            <input type="text" id="experience" name="experience" placeholder="8 years">
+
+            <label for="bio">Profile Bio</label>
+            <textarea id="bio" name="bio" placeholder="Write doctor's skincare focus and consultation style"></textarea>
+
+            <label for="image">Profile Image</label>
+            <input type="file" id="image" name="image" accept="image/*">
+
+            <button type="submit" class="hero-button form-button">Add Doctor</button>
+        </form>
+    </div>
+
+    <div class="seller-products">
+        <div class="section-heading">
+            <p class="eyebrow">Doctor Directory</p>
+            <h2>Doctors shown to patients</h2>
+        </div>
+
+        {% if doctors %}
+        <div class="seller-table-wrap">
+            <table class="seller-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Specialty</th>
+                        <th>Experience</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                    <tr>
+                        <td>{{ doctor["name"] | doctor_title }}</td>
+                        <td>{{ doctor["email"] }}</td>
+                        <td>{{ doctor["specialty"] }}</td>
+                        <td>{{ doctor["experience"] }}</td>
+                        <td class="table-actions">
+                            <form method="post" action="{{ url_for('delete_doctor', doctor_id=doctor['id']) }}">
+                                <button type="submit" class="remove-button">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state seller-empty">
+            <p class="section-text">No doctor profiles yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

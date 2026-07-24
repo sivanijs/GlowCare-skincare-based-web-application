@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}GlowCare | Doctor Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-heading">
+        <p class="eyebrow">Doctor Dashboard</p>
+        <h1>{{ doctor["name"] | doctor_title }}</h1>
+        <p class="section-text">Welcome back, Dr. {{ doctor["name"] }}. Manage your consultation requests and keep your patient schedule organized.</p>
+    </div>
+
+    {% if message %}
+    <p class="message message-{{ message_type }}">{{ message }}</p>
+    {% endif %}
+
+    <div class="dashboard-grid">
+        <article class="profile-card">
+            <div class="profile-card-top">
+                <div class="profile-avatar">Dr</div>
+                <div>
+                    <p class="eyebrow">Profile</p>
+                    <h2>{{ doctor["name"] }}</h2>
+                    <p class="section-text">{{ doctor["specialty"] }}</p>
+                </div>
+            </div>
+            <div class="profile-summary">
+                <span class="profile-badge">Verified Physician</span>
+                <p class="section-text">Manage patient cases, approve appointments, and keep your schedule up to date from one dashboard.</p>
+            </div>
+            <div class="profile-details-grid">
+                <div class="profile-detail-item">
+                    <p class="meta-label">Doctor ID</p>
+                    <p>#{{ doctor["id"] }}</p>
+                </div>
+                <div class="profile-detail-item">
+                    <p class="meta-label">Pending requests</p>
+                    <p>{{ pending_count }}</p>
+                </div>
+                <div class="profile-detail-item">
+                    <p class="meta-label">Approved</p>
+                    <p>{{ approved_count }}</p>
+                </div>
+                <div class="profile-detail-item">
+                    <p class="meta-label">Rescheduled</p>
+                    <p>{{ rescheduled_count }}</p>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <a class="hero-button" href="{{ url_for('doctor_approved_consultations') }}">View Approved Appointments</a>
+            </div>
+        </article>
+
+        <div class="stats-grid">
+            <article class="stat-card">
+                <p class="eyebrow">Pending</p>
+                <h3>{{ pending_count }}</h3>
+                <p class="section-text">Requests waiting for your review.</p>
+            </article>
+            <article class="stat-card">
+                <p class="eyebrow">Approved</p>
+                <h3>{{ approved_count }}</h3>
+                <p class="section-text">Appointments you have confirmed.</p>
+            </article>
+            <article class="stat-card">
+                <p class="eyebrow">Rescheduled</p>
+                <h3>{{ rescheduled_count }}</h3>
+                <p class="section-text">Appointments moved to a new slot.</p>
+            </article>
+            <article class="stat-card">
+                <p class="eyebrow">Total</p>
+                <h3>{{ total_count }}</h3>
+                <p class="section-text">Total consultation requests assigned to you.</p>
+            </article>
+        </div>
+    </div>
+
+    <div class="seller-products">
+        <div class="section-heading">
+            <p class="eyebrow">Requests</p>
+            <h2>Consultation bookings</h2>
+        </div>
+
+        {% if consultations %}
+        <div class="seller-table-wrap">
+            <table class="seller-table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Concern</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for consultation in consultations %}
+                    <tr>
+                        <td>
+                            {{ consultation["patient_name"] or "User" }}<br>
+                            <span class="muted-text">{{ consultation["patient_email"] or "" }}</span>
+                        </td>
+                        <td>{{ consultation["appointment_date"] }}</td>
+                        <td>{{ consultation["appointment_time"] }}</td>
+                        <td>{{ consultation["problem"] }}</td>
+                        <td>{{ consultation["status"].title() }}</td>
+                        <td class="table-actions">
+                            {% if consultation["status"] == "pending" %}
+                            <form method="post" class="doctor-action-form">
+                                <input type="hidden" name="consultation_id" value="{{ consultation['id'] }}">
+                                <button type="submit" name="action" value="approve" class="hero-button table-button">Approve</button>
+                                <div class="reschedule-fields">
+                                    <input type="date" name="reschedule_date" min="{{ min_date }}" aria-label="Reschedule date">
+                                    <input type="time" name="reschedule_time" aria-label="Reschedule time">
+                                    <button type="submit" name="action" value="reschedule" class="remove-button">Reschedule</button>
+                                </div>
+                            </form>
+                            {% else %}
+                            <a class="product-link" href="{{ url_for('doctor_consultation_details', consultation_id=consultation['id']) }}">View Details</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state seller-empty">
+            <p class="section-text">No appointment requests yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

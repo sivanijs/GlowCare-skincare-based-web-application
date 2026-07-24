@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{# Checkout page: user enters delivery and payment details. #}
+{% block title %}GlowCare | Checkout{% endblock %}
+
+{% block content %}
+<section class="page-section checkout-layout">
+    <div class="form-card">
+        <p class="eyebrow">Checkout</p>
+        <h1>Delivery details</h1>
+        <p class="form-text">Confirm where we should send your GlowCare order.</p>
+
+        {% if message %}
+        <p class="message message-{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            <label for="customer_name">Full Name</label>
+            <input type="text" id="customer_name" name="customer_name" value="{{ user['name'] if user else '' }}" placeholder="Your full name">
+
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" placeholder="Delivery contact number">
+
+            <label for="address">Delivery Address</label>
+            <textarea id="address" name="address" placeholder="House, street, city, pincode"></textarea>
+
+            <label for="payment_method">Payment Method</label>
+            <select id="payment_method" name="payment_method">
+                <option value="">Choose payment method</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+            </select>
+
+            <button type="submit" class="hero-button form-button">Place Order</button>
+        </form>
+    </div>
+
+    <div class="seller-products checkout-summary">
+        <div class="section-heading">
+            <p class="eyebrow">Order Summary</p>
+            <h2>Items in your cart</h2>
+        </div>
+        {% for item in cart_items %}
+        <article class="checkout-item">
+            <img src="{{ item['image'] }}" alt="{{ item['name'] }}">
+            <div>
+                <h3>{{ item["name"] }}</h3>
+                <p>Qty {{ item["quantity"] }} · Rs. {{ "%.2f"|format(item["price"] * item["quantity"]) }}</p>
+                <p>Available stock: {{ item["stock"] }}</p>
+            </div>
+        </article>
+        {% endfor %}
+        <div class="cart-total-card">
+            <h2>Total: Rs. {{ "%.2f"|format(total) }}</h2>
+        </div>
+    </div>
+</section>
+{% endblock %}

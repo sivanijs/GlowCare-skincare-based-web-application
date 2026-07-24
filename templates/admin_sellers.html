@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{# Admin seller verification page. #}
+{% block title %}GlowCare | Admin Sellers{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-heading">
+        <p class="eyebrow">Admin</p>
+        <h1>Seller verification</h1>
+        <p class="section-text">Verify trusted sellers before they can post products on GlowCare.</p>
+    </div>
+
+    {% if sellers and sellers|selectattr('is_verified', 'equalto', 0)|list %}
+    <div class="admin-alert alert-warning">
+        <p>
+            There are {{ sellers|selectattr('is_verified', 'equalto', 0)|list|length }} pending seller verification request{{ "s" if sellers|selectattr('is_verified', 'equalto', 0)|list|length != 1 else "" }}.
+        </p>
+    </div>
+    {% endif %}
+
+    {% if sellers %}
+    <div class="seller-products">
+        <div class="seller-table-wrap">
+            <table class="seller-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for seller in sellers %}
+                    <tr>
+                        <td>{{ seller["id"] }}</td>
+                        <td>{{ seller["name"] }}</td>
+                        <td>{{ seller["email"] }}</td>
+                        <td>
+                            <span class="seller-verification seller-verification-{{ 'verified' if seller['is_verified'] else 'pending' }}">
+                                {% if seller["is_verified"] %}Verified{% else %}Pending{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ seller["created_at"] }}</td>
+                        <td>
+                            {% if seller["is_verified"] %}
+                            <form method="post" action="{{ url_for('unverify_seller', seller_id=seller['id']) }}">
+                                <button type="submit" class="remove-button">Unverify</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{{ url_for('verify_seller', seller_id=seller['id']) }}">
+                                <button type="submit" class="hero-button form-button">Verify</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p class="eyebrow">No Sellers</p>
+        <h1>No seller requests yet.</h1>
+        <p class="section-text">When sellers submit product details, they will appear here for verification.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}GlowCare | Approved Consultations{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-heading">
+        <p class="eyebrow">Approved Consultations</p>
+        <h1>Approved appointments for Dr. {{ doctor["name"] }}</h1>
+        <p class="section-text">These consultation requests have been approved and are ready for follow-up.</p>
+    </div>
+
+    <div class="admin-actions">
+        <a class="hero-button" href="{{ url_for('doctor_dashboard') }}">Back to Requests</a>
+    </div>
+
+    {% if consultations %}
+    <div class="seller-table-wrap">
+        <table class="seller-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Concern</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for consultation in consultations %}
+                <tr>
+                    <td>
+                        {{ consultation["patient_name"] or "User" }}<br>
+                        <span class="muted-text">{{ consultation["patient_email"] or "" }}</span>
+                    </td>
+                    <td>{{ consultation["appointment_date"] }}</td>
+                    <td>{{ consultation["appointment_time"] }}</td>
+                    <td>{{ consultation["problem"] }}</td>
+                    <td>{{ consultation["status"].title() }}</td>
+                    <td>
+                        <a class="product-link" href="{{ url_for('doctor_consultation_details', consultation_id=consultation['id']) }}">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state seller-empty">
+        <p class="section-text">No approved consultations yet.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

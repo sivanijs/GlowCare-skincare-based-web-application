@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{# Admin dashboard: manage products, users, sellers, orders, and doctors. #}
+{% block title %}GlowCare | Admin{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-heading">
+        <p class="eyebrow">Admin Panel</p>
+        <h1>Manage the GlowCare store.</h1>
+        <p class="section-text">Review products, users, and seller verification from one dashboard.</p>
+    </div>
+
+    {% if stats["pending_sellers"] > 0 %}
+    <div class="admin-alert alert-warning">
+        <p>
+            <strong>{{ stats["pending_sellers"] }}</strong> seller account{{ "s" if stats["pending_sellers"] != 1 else "" }} awaiting verification.
+            <a href="{{ url_for('admin_sellers') }}">Review now</a>
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="admin-stats">
+        <article>
+            <span>{{ stats["products"] }}</span>
+            <p>Products</p>
+        </article>
+        <article>
+            <span>{{ stats["users"] }}</span>
+            <p>Users</p>
+        </article>
+        <article>
+            <span>{{ stats["sellers"] }}</span>
+            <p>Sellers</p>
+        </article>
+        <article>
+            <span>{{ stats["orders"] }}</span>
+            <p>Orders</p>
+        </article>
+        <article>
+            <span>{{ stats["doctors"] }}</span>
+            <p>Doctors</p>
+        </article>
+        <article>
+            <span>{{ stats["pending_sellers"] }}</span>
+            <p>Pending Sellers</p>
+        </article>
+        <article>
+            <span>{{ stats["bad_reviews"] }}</span>
+            <p>Bad Review Alerts</p>
+        </article>
+    </div>
+
+    <div class="admin-summary-grid">
+        <div class="admin-summary-card">
+            <p class="eyebrow">Action center</p>
+            <h2>Admin controls at a glance</h2>
+            <p class="section-text">Quick access to verify sellers and manage doctors, with highlighted issues prioritized for review.</p>
+            <div class="admin-actions admin-actions-large">
+                <a class="hero-button" href="{{ url_for('admin_sellers') }}">Verify Sellers</a>
+                <a class="hero-button" href="{{ url_for('admin_doctors') }}">Manage Doctors</a>
+            </div>
+        </div>
+
+        <div class="admin-notice-grid">
+            {% if stats["pending_sellers"] > 0 %}
+            <article class="notice-card notice-warning">
+                <p class="eyebrow">Pending sellers</p>
+                <h3>{{ stats["pending_sellers"] }}</h3>
+                <p class="section-text">Seller accounts are waiting for approval. Review their details to keep the marketplace moving.</p>
+            </article>
+            {% endif %}
+
+            {% if stats["bad_reviews"] > 0 %}
+            <article class="notice-card notice-error">
+                <p class="eyebrow">Flagged reviews</p>
+                <h3>{{ stats["bad_reviews"] }}</h3>
+                <p class="section-text">There are doctor reviews that need your attention. Review and resolve them promptly.</p>
+            </article>
+            {% endif %}
+
+            {% if stats["pending_sellers"] == 0 and stats["bad_reviews"] == 0 %}
+            <article class="notice-card notice-success">
+                <p class="eyebrow">No urgent issues</p>
+                <h3>All clear</h3>
+                <p class="section-text">Your admin dashboard is healthy. Continue monitoring or manage doctors and sellers as needed.</p>
+            </article>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="admin-grid">
+        <div class="admin-panel">
+            <section class="seller-products">
+                <div class="section-heading">
+                    <p class="eyebrow">Doctor Review Alerts</p>
+                    <h2>Bad reviews needing admin attention</h2>
+                </div>
+                {% if bad_reviews %}
+                <div class="seller-table-wrap">
+                    <table class="seller-table">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>User</th>
+                                <th>Rating</th>
+                                <th>Review</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for review in bad_reviews %}
+                            <tr>
+                                <td>{{ review["doctor_name"] | doctor_title }}</td>
+                                <td>
+                                    {{ review["reviewer_name"] }}<br>
+                                    <span class="muted-text">{{ review["reviewer_email"] or "" }}</span>
+                                </td>
+                                <td>{{ review["rating"] }}/5</td>
+                                <td>{{ review["comment"] }}</td>
+                                <td>{{ review["admin_status"].title() }}</td>
+                                <td>
+                                    {% if review["admin_status"] == "pending" %}
+                                    <form method="post" action="{{ url_for('mark_bad_review_reviewed', review_id=review['id']) }}">
+                                        <button type="submit" class="hero-button table-button">Mark Reviewed</button>
+                                    </form>
+                                    {% else %}
+                                    <span class="section-text">Reviewed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="section-text">No bad doctor reviews need attention.</p>
+                {% endif %}
+            </section>
+
+        </div>
+
+        <section class="seller-products">
+            <div class="section-heading">
+                <p class="eyebrow">Products</p>
+                <h2>Store catalog</h2>
+            </div>
+            {% if products %}
+            <div class="seller-table-wrap">
+                <table class="seller-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Skin</th>
+                            <th>Price</th>
+                            <th>Seller</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product["id"] }}</td>
+                            <td>{{ product["name"] }}</td>
+                            <td>{{ product["category"] }}</td>
+                            <td>{{ product["skin_type"] }}</td>
+                            <td>Rs. {{ "%.2f"|format(product["price"]) }}</td>
+                            <td>{{ product["seller_name"] or "GlowCare" }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('admin_delete_product', product_id=product['id']) }}">
+                                    <button type="submit" class="remove-button">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="section-text">No products available.</p>
+            {% endif %}
+        </section>
+
+        <section class="seller-products">
+            <div class="section-heading">
+                <p class="eyebrow">Orders</p>
+                <h2>Recent purchases</h2>
+            </div>
+            {% if orders %}
+            <div class="seller-table-wrap">
+                <table class="seller-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order["id"] }}</td>
+                            <td>{{ order["customer_name"] }}<br>{{ order["customer_email"] }}</td>
+                            <td>Rs. {{ "%.2f"|format(order["total"]) }}</td>
+                            <td>{{ order["status"].title() }}</td>
+                            <td>{{ order["created_at"] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="section-text">No orders yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="seller-products">
+            <div class="section-heading">
+                <p class="eyebrow">Doctors</p>
+                <h2>Consultation profiles</h2>
+            </div>
+            {% if doctors %}
+            <div class="seller-table-wrap">
+                <table class="seller-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Specialty</th>
+                            <th>Experience</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in doctors %}
+                        <tr>
+                            <td>{{ doctor["id"] }}</td>
+                            <td>{{ doctor["name"] }}</td>
+                            <td>{{ doctor["specialty"] }}</td>
+                            <td>{{ doctor["experience"] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="section-text">No doctor profiles yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="seller-products">
+            <div class="section-heading">
+                <p class="eyebrow">Users</p>
+                <h2>Registered customers</h2>
+            </div>
+            {% if users %}
+            <div class="seller-table-wrap">
+                <table class="seller-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Skin Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user["id"] }}</td>
+                            <td>{{ user["name"] }}</td>
+                            <td>{{ user["email"] }}</td>
+                            <td>{{ user["skin_type"] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="section-text">No users registered yet.</p>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{# Seller dashboard: verified sellers can request/add products. #}
+{% block title %}GlowCare | Seller Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-section seller-dashboard-page">
+    <div class="seller-dashboard-header">
+        <div>
+            <p class="eyebrow">Seller Dashboard</p>
+            <h1>{{ seller["name"] }}</h1>
+            <p class="section-text">Manage your product posts and customer order requests from one place.</p>
+        </div>
+        <div class="seller-status-panel">
+            <p class="seller-verification seller-verification-{{ 'verified' if seller['is_verified'] else 'pending' }}">
+                {% if seller["is_verified"] %}Verified Seller{% else %}Pending Admin Verification{% endif %}
+            </p>
+            <a class="product-link" href="{{ url_for('seller_logout') }}">Seller Logout</a>
+        </div>
+    </div>
+
+    {% if message %}
+    <p class="message message-{{ message_type }}">{{ message }}</p>
+    {% endif %}
+
+    <div class="seller-summary-grid">
+        <article class="stat-card">
+            <p class="eyebrow">Products</p>
+            <h3>{{ products|length }}</h3>
+            <p class="section-text">Items posted by your account.</p>
+        </article>
+        <article class="stat-card">
+            <p class="eyebrow">Orders</p>
+            <h3>{{ order_requests|length }}</h3>
+            <p class="section-text">Customer requests for your products.</p>
+        </article>
+        <article class="stat-card">
+            <p class="eyebrow">Status</p>
+            <h3>{% if seller["is_verified"] %}Active{% else %}Waiting{% endif %}</h3>
+            <p class="section-text">{% if seller["is_verified"] %}You can post products.{% else %}Admin approval is needed.{% endif %}</p>
+        </article>
+    </div>
+
+    <div class="seller-layout">
+        <div class="form-card seller-product-form">
+            <p class="eyebrow">Product</p>
+            <h2>Add a new product</h2>
+            <p class="form-text">Only verified sellers can post products to the GlowCare store.</p>
+
+            <form method="post" class="auth-form" enctype="multipart/form-data">
+                <label for="name">Product Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter product name">
+
+                <div class="seller-form-row">
+                    <div>
+                        <label for="price">Price</label>
+                        <input type="text" id="price" name="price" placeholder="Enter price">
+                    </div>
+                    <div>
+                        <label for="stock">Stock</label>
+                        <input type="number" id="stock" name="stock" value="20" min="0" placeholder="Available quantity">
+                    </div>
+                </div>
+
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" placeholder="Cleanser, Serum, Moisturizer">
+
+                <label for="skin_type">Skin Type</label>
+                <select id="skin_type" name="skin_type">
+                    <option value="">Select skin type</option>
+                    <option value="Dry">Dry</option>
+                    <option value="Oily">Oily</option>
+                    <option value="Sensitive">Sensitive</option>
+                    <option value="Combination">Combination</option>
+                </select>
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4" placeholder="Write product details"></textarea>
+
+                <label for="image">Product Image</label>
+                <input type="file" id="image" name="image" accept="image/*">
+
+                <button type="submit" class="hero-button form-button">Request Product Post</button>
+            </form>
+        </div>
+
+        <div class="seller-dashboard-stack">
+            <div class="seller-products">
+                <div class="section-heading seller-section-heading">
+                    <div>
+                        <p class="eyebrow">My Products</p>
+                        <h2>Posted products</h2>
+                    </div>
+                </div>
+
+                {% if products %}
+                <div class="seller-table-wrap">
+                    <table class="seller-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Skin Type</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td>#{{ product["id"] }}</td>
+                                <td>{{ product["name"] }}</td>
+                                <td>{{ product["category"] }}</td>
+                                <td>{{ product["skin_type"] }}</td>
+                                <td>Rs. {{ "%.2f"|format(product["price"]) }}</td>
+                                <td>{{ product["stock"] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state seller-empty">
+                    <p class="section-text">No products yet. Add the first one using the form.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="seller-products">
+                <div class="section-heading seller-section-heading">
+                    <div>
+                        <p class="eyebrow">Order Requests</p>
+                        <h2>Customer orders</h2>
+                    </div>
+                </div>
+
+                {% if order_requests %}
+                <div class="seller-table-wrap">
+                    <table class="seller-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Shipping Details</th>
+                                <th>Items</th>
+                                <th>Seller Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in order_requests %}
+                            <tr>
+                                <td>#{{ order["id"] }}</td>
+                                <td>
+                                    {{ order["customer_name"] or order["user_name"] }}
+                                    <br>
+                                    <span class="muted-text">{{ order["user_email"] }}</span>
+                                    <br>
+                                    <span class="muted-text">{{ order["phone"] }}</span>
+                                </td>
+                                <td class="order-shipping-details">
+                                    <strong>Address:</strong> {{ order["address"] }}
+                                    <br>
+                                    <strong>Payment:</strong> {{ order["payment_method"] or "Not provided" }}
+                                </td>
+                                <td>
+                                    {% for item in order_items_by_order.get(order["id"], []) %}
+                                    <div class="seller-order-item">
+                                        {{ item["product_name"] }}
+                                        <span class="muted-text">x{{ item["quantity"] }} · Rs. {{ "%.2f"|format(item["price"] * item["quantity"]) }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    Rs. {{ "%.2f"|format(order_subtotals.get(order["id"], order["total"])) }}
+                                    {% if order_subtotals.get(order["id"], order["total"]) != order["total"] %}
+                                    <br>
+                                    <span class="muted-text">Order total: Rs. {{ "%.2f"|format(order["total"]) }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order["status"].title() }}</td>
+                                <td>{{ order["created_at"] }}</td>
+                                <td class="table-actions">
+                                    {% if order["status"] == "pending" %}
+                                    <form method="post" action="{{ url_for('seller_update_order', order_id=order['id'], action='accept') }}">
+                                        <button type="submit" class="hero-button table-button">Accept</button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('seller_update_order', order_id=order['id'], action='reject') }}">
+                                        <button type="submit" class="remove-button">Reject</button>
+                                    </form>
+                                    {% else %}
+                                    {{ order["status"].title() }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state seller-empty">
+                    <p class="section-text">No order requests yet. New purchases will appear here as pending.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

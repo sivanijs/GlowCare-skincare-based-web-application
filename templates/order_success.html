@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{# Order success page: shown after checkout creates a pending seller request. #}
+{% block title %}GlowCare | Order Placed{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="empty-state order-success">
+        <p class="eyebrow">Order {{ order["status"].title() }}</p>
+        <h1>Thank you for shopping with GlowCare.</h1>
+        <p class="section-text">
+            {% if order["status"] == "pending" %}
+            Your order #{{ order["id"] }} is pending seller approval.
+            {% elif order["status"] == "accepted" %}
+            Your order #{{ order["id"] }} has been accepted by the seller.
+            {% elif order["status"] == "rejected" %}
+            Your order #{{ order["id"] }} was rejected by the seller.
+            {% else %}
+            Your order #{{ order["id"] }} status is {{ order["status"] }}.
+            {% endif %}
+        </p>
+        <h2>Total: Rs. {{ "%.2f"|format(order["total"]) }}</h2>
+        <div class="hero-actions">
+            <a class="hero-button" href="{{ url_for('products') }}">Continue Shopping</a>
+            <a class="hero-button hero-button-secondary" href="{{ url_for('home') }}">Home</a>
+        </div>
+    </div>
+
+    {% if order_items %}
+    <div class="cart-list">
+        {% for item in order_items %}
+        <article class="cart-item">
+            <img src="{{ item['image'] }}" alt="{{ item['name'] }}" class="cart-image">
+            <div class="cart-info">
+                <h2>{{ item["name"] }}</h2>
+                <p>Quantity: {{ item["quantity"] }}</p>
+                <p>Paid: Rs. {{ "%.2f"|format(item["price"] * item["quantity"]) }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

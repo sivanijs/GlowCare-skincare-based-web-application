@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{# Cart page: shows products selected by the logged-in user. #}
+{% block title %}GlowCare | Cart{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-heading">
+        <p class="eyebrow">Your Cart</p>
+        <h1>Your selected skincare products.</h1>
+        <p class="section-text">Your cart is connected to your login.</p>
+    </div>
+
+    {% if cart_items %}
+    <div class="cart-list">
+        {% for item in cart_items %}
+        <article class="cart-item">
+            <img src="{{ item['image'] }}" alt="{{ item['name'] }}" class="cart-image">
+            <div class="cart-info">
+                <h2>{{ item["name"] }}</h2>
+                <p>Price: Rs. {{ "%.2f"|format(item["price"]) }}</p>
+                <p>Available stock: {{ item["stock"] }}</p>
+                <div class="quantity-control">
+                    <form method="post" action="{{ url_for('update_cart_quantity', cart_id=item['id']) }}" style="display: inline;">
+                        <input type="hidden" name="quantity" value="{{ item['quantity'] - 1 }}">
+                        <button type="submit" class="qty-btn" {% if item["quantity"] <= 1 %}disabled{% endif %}>−</button>
+                    </form>
+                    <span class="qty-display">{{ item["quantity"] }}</span>
+                    <form method="post" action="{{ url_for('update_cart_quantity', cart_id=item['id']) }}" style="display: inline;">
+                        <input type="hidden" name="quantity" value="{{ item['quantity'] + 1 }}">
+                        <button type="submit" class="qty-btn" {% if item["quantity"] >= item["stock"] %}disabled{% endif %}>+</button>
+                    </form>
+                </div>
+                <p>Subtotal: Rs. {{ "%.2f"|format(item["price"] * item["quantity"]) }}</p>
+            </div>
+            <form method="post" action="{{ url_for('remove_from_cart', cart_id=item['id']) }}">
+                <button type="submit" class="remove-button">Remove</button>
+            </form>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="cart-total-card">
+        <h2>Total: Rs. {{ "%.2f"|format(total) }}</h2>
+        <p>Delivery details and payment method are collected at checkout.</p>
+        <a class="hero-button" href="{{ url_for('checkout') }}">Proceed to Checkout</a>
+    </div>
+    {% elif user %}
+    <div class="empty-state">
+        <p class="eyebrow">GlowCare</p>
+        <h1>Your cart is empty.</h1>
+        <p class="section-text">Browse the products page and add skincare items to your cart.</p>
+        <a class="hero-button" href="{{ url_for('products') }}">Go to Products</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p class="eyebrow">Login Required</p>
+        <h1>Please login to view your cart.</h1>
+        <p class="section-text">Your cart will be saved to your account after login.</p>
+        <a class="hero-button" href="{{ url_for('login') }}">Login</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

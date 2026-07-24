@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {# This file is the common layout for all pages. #}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GlowCare{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {# Top navigation bar #}
+    <header class="site-header">
+        <nav class="navbar">
+            <a class="brand" href="{{ url_for('home') }}">GlowCare</a>
+            <div class="nav-links">
+                {% if session.get("admin_logged_in") %}
+                <a class="nav-link{% if current_page.admin %} active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+                <a class="nav-link" href="{{ url_for('admin_logout') }}">Logout</a>
+            {% elif session.get("seller_id") %}
+                <a class="nav-link{% if current_page.seller %} active{% endif %}" href="{{ url_for('seller_dashboard') }}">Seller Dashboard</a>
+                <a class="nav-link" href="{{ url_for('seller_logout') }}">Logout</a>
+            {% elif session.get("doctor_id") %}
+                <a class="nav-link{% if current_page.doctor %} active{% endif %}" href="{{ url_for('doctor_dashboard') }}">{{ current_doctor["name"] if current_doctor else "Doctor" }}</a>
+                <a class="nav-link" href="{{ url_for('doctor_logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('products') }}" {% if current_page.shop %}class="nav-link active"{% else %}class="nav-link"{% endif %}>Shop</a>
+                <a href="{{ url_for('planner') }}" {% if current_page.planner %}class="nav-link active"{% else %}class="nav-link"{% endif %}>Planner</a>
+                <a href="{{ url_for('consult') }}" {% if current_page.consult %}class="nav-link active"{% else %}class="nav-link"{% endif %}>Consult</a>
+                <a href="{{ url_for('view_cart') }}" {% if current_page.cart %}class="nav-link active"{% else %}class="nav-link"{% endif %}>Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+                {% if session.get("user_id") %}
+                <a class="nav-link{% if current_page.account %} active{% endif %}" href="{{ url_for('account') }}">{{ current_user["name"] if current_user else "Account" }}</a>
+                <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+                <a class="nav-link" href="{{ url_for('register') }}">Register</a>
+                {% endif %}
+            {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    {# Page content from other template files appears here. #}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {# Shared footer. Public pages show customer links first, then partner access. #}
+    <footer class="site-footer">
+        <div>
+            <a class="brand" href="{{ url_for('home') }}">GlowCare</a>
+            <p>Skincare shopping, routine planning, and dermatologist consultation in one place.</p>
+        </div>
+        <div class="footer-links">
+            {% if session.get("admin_logged_in") %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            <a href="{{ url_for('admin_sellers') }}">Verify Sellers</a>
+            <a href="{{ url_for('admin_doctors') }}">Doctors</a>
+            <a href="{{ url_for('admin_logout') }}">Admin Logout</a>
+            {% elif session.get("seller_id") %}
+            <a href="{{ url_for('seller_dashboard') }}">Seller Dashboard</a>
+            <a href="{{ url_for('seller_logout') }}">Seller Logout</a>
+            {% elif session.get("doctor_id") %}
+            <a href="{{ url_for('doctor_dashboard') }}">Doctor Dashboard</a>
+            <a href="{{ url_for('doctor_logout') }}">Doctor Logout</a>
+            {% else %}
+            <a href="{{ url_for('products') }}">Shop</a>
+            <a href="{{ url_for('planner') }}">Planner</a>
+            <a href="{{ url_for('consult') }}">Consult</a>
+            <a href="{{ url_for('view_cart') }}">Cart</a>
+            {% endif %}
+        </div>
+    </footer>
+</body>
+</html>

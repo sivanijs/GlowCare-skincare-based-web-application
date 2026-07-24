@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{# Consultation page: user can choose a doctor and book an appointment. #}
+{% block title %}GlowCare | Skin Consultation{% endblock %}
+
+{% block content %}
+<section class="page-section consult-layout">
+    <div class="consult-intro">
+        <p class="eyebrow">Dermatologist Care</p>
+        <h1>Book a gentle skin consultation</h1>
+        <p class="section-text">Share your concern, choose a dermatologist, and schedule a time for personal skincare guidance.</p>
+
+        {% if doctors %}
+        <div class="doctor-grid">
+            {% for doctor in doctors %}
+            <article class="doctor-card">
+                <img src="{{ doctor['image'] }}" alt="{{ doctor['name'] | doctor_title }}">
+                <div>
+                    <p class="product-tag">{{ doctor["specialty"] }}</p>
+                    <h2>{{ doctor["name"] | doctor_title }}</h2>
+                    <p class="section-text">{{ doctor["experience"] }} experience</p>
+                    <p class="doctor-rating">
+                        {{ doctor["average_rating"] or "New" }}{% if doctor["average_rating"] %}/5{% endif %}
+                        {% if doctor["review_count"] %} from {{ doctor["review_count"] }} reviews{% endif %}
+                    </p>
+                    <p>{{ doctor["bio"] }}</p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="consult-benefits">
+            <article>
+                <span>01</span>
+                <h2>Personal advice</h2>
+                <p>Get support for acne, dryness, sensitivity, pigmentation, or routine confusion.</p>
+            </article>
+            <article>
+                <span>02</span>
+                <h2>Simple booking</h2>
+                <p>Pick a doctor, date, and time without leaving your GlowCare routine.</p>
+            </article>
+            <article>
+                <span>03</span>
+                <h2>Skin-first care</h2>
+                <p>Plan product choices and daily habits with calmer, clearer direction.</p>
+            </article>
+        </div>
+    </div>
+
+    <div class="form-card consult-card">
+        <p class="eyebrow">Appointment</p>
+        <h2>Consult Dermatologist</h2>
+        <p class="form-text">Fill the details below to book your skincare consultation.</p>
+
+        {% if message %}
+        <p class="message message-{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <form method="POST" class="auth-form">
+            <input type="hidden" name="form_type" value="appointment">
+
+            <label for="doctor_id">Select Doctor</label>
+            <select id="doctor_id" name="doctor_id" required>
+                <option value="">Choose dermatologist</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor['id'] }}">{{ doctor["name"] }} - {{ doctor["specialty"] }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="problem">Your Skin Concern</label>
+            <textarea id="problem" name="problem" placeholder="Tell us about your concern, skin type, and current routine" required></textarea>
+
+            <div class="consult-date-grid">
+                <div>
+                    <label for="date">Date</label>
+                    <input id="date" type="date" name="date" min="{{ min_date }}" required>
+                </div>
+                <div>
+                    <label for="time">Time</label>
+                    <input id="time" type="time" name="time" required>
+                </div>
+            </div>
+
+            {% if current_user %}
+            <button type="submit" class="hero-button form-button">Book Consultation</button>
+            {% else %}
+            <a class="hero-button form-button" href="{{ url_for('login') }}">Login to Book</a>
+            {% endif %}
+        </form>
+    </div>
+</section>
+
+<section class="page-section consult-review-layout">
+    <div class="seller-products">
+        <div class="section-heading">
+            <p class="eyebrow">Reviews</p>
+            <h2>Patient feedback</h2>
+        </div>
+
+        {% if reviews %}
+        <div class="doctor-review-list">
+            {% for review in reviews %}
+            <article class="doctor-review-card">
+                <div>
+                    <h3>{{ review["doctor_name"] | doctor_title }}</h3>
+                    <p class="doctor-rating">{{ review["rating"] }}/5 by {{ review["reviewer_name"] }}</p>
+                </div>
+                <p>{{ review["comment"] }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="section-text">No doctor reviews yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="form-card">
+        <p class="eyebrow">Share Feedback</p>
+        <h2>Add a doctor review</h2>
+        <p class="form-text">Your review helps other GlowCare users choose the right dermatologist.</p>
+
+        <form method="POST" class="auth-form">
+            <input type="hidden" name="form_type" value="review">
+
+            <label for="review_doctor_id">Select Doctor</label>
+            <select id="review_doctor_id" name="doctor_id" required>
+                <option value="">Choose dermatologist</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor['id'] }}">{{ doctor["name"] }} - {{ doctor["specialty"] }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="rating">Rating</label>
+            <select id="rating" name="rating" required>
+                <option value="">Choose rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+            </select>
+
+            <label for="comment">Review</label>
+            <textarea id="comment" name="comment" placeholder="Share your consultation experience" required></textarea>
+
+            {% if current_user %}
+            <button type="submit" class="hero-button form-button">Add Review</button>
+            {% else %}
+            <a class="hero-button form-button" href="{{ url_for('login') }}">Login to Review</a>
+            {% endif %}
+        </form>
+    </div>
+</section>
+{% endblock %}

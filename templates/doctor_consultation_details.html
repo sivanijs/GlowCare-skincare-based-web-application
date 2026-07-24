@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}GlowCare | Consultation Details{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-heading">
+        <p class="eyebrow">Consultation Details</p>
+        <h1>Booking #{{ consultation["id"] }}</h1>
+        <p class="section-text">Full appointment information for this booking.</p>
+    </div>
+
+    <div class="admin-actions">
+        <a class="hero-button" href="{{ url_for('doctor_dashboard') }}">Back to Requests</a>
+        <a class="hero-button hero-button-secondary" href="{{ url_for('doctor_approved_consultations') }}">Approved Appointments</a>
+    </div>
+
+    <article class="consultation-detail-panel">
+        <div class="consultation-detail-header">
+            <div>
+                <p class="eyebrow">Status</p>
+                <h2>{{ consultation["status"].title() }}</h2>
+            </div>
+            <span class="profile-badge">{{ consultation["appointment_date"] }} at {{ consultation["appointment_time"] }}</span>
+        </div>
+
+        <div class="consultation-detail-grid">
+            <div class="profile-detail-item">
+                <p class="meta-label">Patient</p>
+                <p>{{ consultation["patient_name"] or "User" }}</p>
+            </div>
+            <div class="profile-detail-item">
+                <p class="meta-label">Skin Type</p>
+                <p>{{ consultation["patient_skin_type"] or "Not provided" }}</p>
+            </div>
+            <div class="profile-detail-item">
+                <p class="meta-label">Age</p>
+                <p>{{ consultation["age"] or "Not provided" }}</p>
+            </div>
+            <div class="profile-detail-item">
+                <p class="meta-label">Appointment Date</p>
+                <p>{{ consultation["appointment_date"] }}</p>
+            </div>
+            <div class="profile-detail-item">
+                <p class="meta-label">Appointment Time</p>
+                <p>{{ consultation["appointment_time"] }}</p>
+            </div>
+            <div class="profile-detail-item">
+                <p class="meta-label">Requested On</p>
+                <p>{{ consultation["created_at"] }}</p>
+            </div>
+        </div>
+
+        <div class="consultation-notes">
+            <p class="meta-label">Patient Concern</p>
+            <p>{{ consultation["problem"] }}</p>
+        </div>
+
+        {% if consultation["doctor_message"] %}
+        <div class="consultation-notes">
+            <p class="meta-label">Doctor Note</p>
+            <p>{{ consultation["doctor_message"] }}</p>
+        </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

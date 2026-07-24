@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{# User registration page. #}
+{% block title %}GlowCare | Register{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="form-card">
+        <p class="eyebrow">Join GlowCare</p>
+        <h1>Create your account</h1>
+        <p class="form-text">Save your skin type and get ready for the next features.</p>
+
+        {% if message %}
+        <p class="message message-{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your name">
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Create a password">
+
+            <label for="skin_type">Skin Type</label>
+            <select id="skin_type" name="skin_type">
+                <option value="">Select your skin type</option>
+                <option value="Dry">Dry</option>
+                <option value="Oily">Oily</option>
+                <option value="Sensitive">Sensitive</option>
+                <option value="Combination">Combination</option>
+            </select>
+
+            <button type="submit" class="hero-button form-button">Register</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

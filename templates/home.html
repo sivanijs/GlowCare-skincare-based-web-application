@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}GlowCare | {{ page_title }}{% endblock %}
+
+{% block content %}
+{# show_full_landing is True only on the home page. #}
+{% if show_full_landing %}
+{# Big first section of the home page #}
+<section class="store-hero">
+    <div class="store-hero-copy">
+        <p class="eyebrow">Dermatologist-inspired skincare</p>
+        <h1>Healthy skin starts with care made for you.</h1>
+        <p class="hero-text">
+            Discover gentle cleansers, targeted serums, moisturizers, and SPF essentials
+            chosen for your skin type and daily routine.
+        </p>
+        <div class="hero-actions">
+            <a class="hero-button" href="#shop">Shop Now</a>
+            <a class="hero-button hero-button-secondary" href="{{ url_for('consult') }}">Book Consultation</a>
+        </div>
+        <div class="store-trust-row">
+            <span>Dermatologist-inspired</span>
+            <span>Skin type filters</span>
+            <span>Secure checkout</span>
+        </div>
+    </div>
+    <div class="store-hero-panel">
+        <p class="product-tag">Today Offer</p>
+        <h2>Claim offer</h2>
+        <p>Build a complete routine and discover products that support your daily glow.</p>
+        <a class="product-link" href="#shop">View collection</a>
+    </div>
+</section>
+
+{# Quick category links #}
+<section class="store-categories" aria-label="Shop by skin type">
+    <a href="{{ url_for('home', skin_type='Dry') }}">Dry Skin</a>
+    <a href="{{ url_for('home', skin_type='Oily') }}">Oily Skin</a>
+    <a href="{{ url_for('home', skin_type='Sensitive') }}">Sensitive Skin</a>
+    <a href="{{ url_for('home', category='Serum') }}">Serums</a>
+</section>
+{% endif %}
+
+{# Product list and filters #}
+<section class="page-section store-section" id="shop">
+    <div class="section-heading">
+        <p class="eyebrow">GlowCare Collection</p>
+        <p class="section-text">Filter by skin type or product category, then add your favorite skincare products to cart.</p>
+    </div>
+
+    <form method="get" class="store-filter">
+        <div>
+            <label for="q">Search</label>
+            <input type="search" id="q" name="q" value="{{ search }}" placeholder="Search cleanser, serum...">
+        </div>
+
+        <div>
+            <label for="skin_type">Skin Type</label>
+            <select id="skin_type" name="skin_type">
+                <option value="">All skin types</option>
+                {% for item in skin_types %}
+                <option value="{{ item['skin_type'] }}" {% if selected_skin_type == item['skin_type'] %}selected{% endif %}>{{ item["skin_type"] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                {% for item in categories %}
+                <option value="{{ item['category'] }}" {% if selected_category == item['category'] %}selected{% endif %}>{{ item["category"] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="sort">Sort</label>
+            <select id="sort" name="sort">
+                <option value="featured" {% if sort == "featured" %}selected{% endif %}>Featured</option>
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+                <option value="price_low" {% if sort == "price_low" %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_high" {% if sort == "price_high" %}selected{% endif %}>Price: High to Low</option>
+            </select>
+        </div>
+
+        <button type="submit" class="hero-button form-button">Apply Filter</button>
+        <a class="hero-button hero-button-secondary" href="{{ url_for('home') if show_full_landing else url_for('products') }}">Clear</a>
+    </form>
+
+    {% if products %}
+    {# Loop through products from the database #}
+    <div class="product-grid">
+        {% for product in products %}
+        <article class="product-card">
+            <img src="{{ product['image'] }}" alt="{{ product['name'] }}" class="product-image">
+            <div class="product-body">
+                <p class="product-tag">{{ product["category"] }} | {{ product["skin_type"] }}</p>
+                <h2>{{ product["name"] }}</h2>
+                <p class="product-description">{{ product["description"] }}</p>
+                <p class="stock-badge">
+                    {% if product["stock"] > 0 %}{{ product["stock"] }} in stock{% else %}Out of stock{% endif %}
+                </p>
+                <div class="product-footer">
+                    <span class="product-price">Rs. {{ "%.2f"|format(product["price"]) }}</span>
+                    <a class="product-link" href="{{ url_for('product_details', product_id=product['id']) }}">View Details</a>
+                </div>
+                <form method="post" action="{{ url_for('add_to_cart') }}" class="quick-cart-form">
+                    <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="hero-button form-button" {% if product["stock"] <= 0 %}disabled{% endif %}>
+                        {% if current_user %}Add to Cart{% else %}Login to Add{% endif %}
+                    </button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    {# This shows when no product matches the filters #}
+    <div class="empty-state">
+        <p class="eyebrow">GlowCare</p>
+        <h1>No products found.</h1>
+        <p class="section-text">Try another skin type or category filter.</p>
+        <a class="hero-button" href="{{ url_for('home') if show_full_landing else url_for('products') }}">View All Products</a>
+    </div>
+    {% endif %}
+</section>
+
+{% if show_full_landing %}
+{# Customer review cards #}
+<section class="reviews-section">
+    <div class="section-heading">
+        <p class="eyebrow">Customer Love</p>
+        <h1>Routines that feel simple.</h1>
+    </div>
+    <div class="review-grid">
+        <article>
+            <h2>Soft and hydrated</h2>
+            <p>"The dry skin routine helped me choose products without confusion."</p>
+        </article>
+        <article>
+            <h2>Easy to shop</h2>
+            <p>"Filtering by skin type makes the store feel personal."</p>
+        </article>
+        <article>
+            <h2>Great routine tools</h2>
+            <p>"Products, planner, cart, and consultation are all in one place."</p>
+        </article>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

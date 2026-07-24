@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{# Product not found page. #}
+{% block title %}GlowCare | Product Not Found{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="empty-state">
+        <p class="eyebrow">GlowCare</p>
+        <h1>Product not found.</h1>
+        <p class="section-text">This product does not exist in the database yet.</p>
+        <a class="hero-button" href="{{ url_for('products') }}">Go to Products</a>
+    </div>
+</section>
+{% endblock %}

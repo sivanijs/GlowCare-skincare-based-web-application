@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{# User account page: shows profile and previous orders. #}
+{% block title %}GlowCare | Account{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-heading">
+        <p class="eyebrow">My Account</p>
+        <h1>Your GlowCare profile.</h1>
+        <p class="section-text">Manage your skincare shopping and routine activity.</p>
+    </div>
+
+    <div class="user-card account-card">
+        <p><strong>Name:</strong> {{ user["name"] }}</p>
+        <p><strong>Skin Type:</strong> {{ user["skin_type"] }}</p>
+        <div class="hero-actions account-actions">
+            <a class="hero-button" href="{{ url_for('products') }}">Shop Products</a>
+            <a class="hero-button hero-button-secondary" href="{{ url_for('view_cart') }}">View Cart</a>
+            <a class="hero-button hero-button-secondary" href="{{ url_for('planner') }}">Routine Planner</a>
+        </div>
+    </div>
+
+    {% if rescheduled_consultations %}
+    <div class="message message-success account-reschedule-alert">
+        <strong>Reschedule message</strong>
+        {% for consultation in rescheduled_consultations %}
+        <p>
+            {{ consultation["doctor_name"] | doctor_title }} rescheduled your appointment to
+            {{ consultation["appointment_date"] }} at {{ consultation["appointment_time"] }}.
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="seller-products account-orders">
+        <div class="section-heading">
+            <p class="eyebrow">Orders</p>
+            <h2>Recent purchases</h2>
+        </div>
+        {% if orders %}
+        <div class="seller-table-wrap">
+            <table class="seller-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order["id"] }}</td>
+                        <td>Rs. {{ "%.2f"|format(order["total"]) }}</td>
+                        <td>{{ order["status"].title() }}</td>
+                        <td>{{ order["created_at"] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="section-text">No orders yet. Your purchases will appear here.</p>
+        {% endif %}
+    </div>
+
+    <div class="seller-products account-orders">
+        <div class="section-heading">
+            <p class="eyebrow">Consultations</p>
+            <h2>Appointment requests</h2>
+        </div>
+        {% if consultations %}
+        <div class="seller-table-wrap">
+            <table class="seller-table">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Message</th>
+                        <th>Concern</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for consultation in consultations %}
+                    <tr class="{% if consultation['status'] == 'rejected' %}consultation-rejected{% endif %}">
+                        <td>
+                            {{ consultation["doctor_name"] | doctor_title }}
+                            {% if consultation["status"] == "rejected" %}
+                            <br>
+                            <span class="rejection-badge">⚠ Dr. is unavailable</span>
+                            {% elif consultation["doctor_message"] %}
+                            <br>
+                            <span class="muted-text">{{ consultation["doctor_message"] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ consultation["appointment_date"] }}</td>
+                        <td>{{ consultation["appointment_time"] }}</td>
+                        <td>{{ consultation["status"].title() }}</td>
+                        <td>
+                            {% if consultation["status"] == "rescheduled" %}
+                            <span class="reschedule-message">
+                                Your appointment was rescheduled to {{ consultation["appointment_date"] }} at {{ consultation["appointment_time"] }}.
+                            </span>
+                            {% if consultation["doctor_message"] %}
+                            <br>
+                            <span class="muted-text">{{ consultation["doctor_message"] }}</span>
+                            {% endif %}
+                            {% elif consultation["doctor_message"] %}
+                            <span class="muted-text">{{ consultation["doctor_message"] }}</span>
+                            {% else %}
+                            <span class="muted-text">No message yet.</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ consultation["problem"] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="section-text">No consultations yet. Your appointment requests will appear here.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
