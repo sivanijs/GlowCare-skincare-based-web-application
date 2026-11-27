@@ -25,8 +25,8 @@ app.add_template_filter(format_doctor_name, "doctor_title")
 
 register_context_processors(app)
 register_routes(app)
+init_db()
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=DEBUG)

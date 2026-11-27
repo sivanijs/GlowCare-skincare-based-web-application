@@ -13,5 +13,5 @@ def register_routes(app):
     register_admin_routes(app)
     register_auth_routes(app)
     register_doctor_routes(app)
-    register_planner_routes(app)
+    register_planner_routes(app)                                                 
     register_consult_routes(app)
